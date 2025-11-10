@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mercedes AMG Dashboard • Top Drive</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: #0a0a0a;
+      color: #e6e6e6;
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 0;
+      padding-left: 60px;
+      background: url('https://upload.wikimedia.org/wikipedia/commons/9/90/Mercedes-Logo.svg') no-repeat left center / 50px auto;
+      color: white;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px rgba(255,255,255,0.4);
+    }
+
+    /* Dashboard container */
+    .dashboard-container {
+      position: relative;
+      margin: 120px auto;
+      width: 90%;
+      border: 2px solid #444;
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(18,18,18,0.85);
+      box-shadow: 0 0 25px rgba(0,0,0,0.7);
+      z-index: 1;
+    }
+
+    /* Top-only Car Animation */
+    .amg-car {
+      position: fixed;
+      top: 90px;
+      left: -200px;
+      width: 180px;
+      z-index: 9999;
+      filter: drop-shadow(0px 4px 8px rgba(255,255,255,0.4));
+      transform: scaleX(-1); /* Face RIGHT */
+      animation: driveTop 18s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes driveTop {
+      0%   { left: -220px; }
+      100% { left: 100vw; }
+    }
+
+    /* Fade-in Scroll Animation */
+    .kpi-grid, .chart-grid {
+      display: grid;
+      gap: 16px;
+      opacity: 0;
+      transform: translateY(25px);
+      transition: all 0.8s ease;
+    }
+    .kpi-grid.visible, .chart-grid.visible {
+      opacity: 1;
+      transform: translateY(0px);
+    }
+
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    .chart-grid { grid-template-columns: repeat(12, 1fr); margin-top: 24px; }
+
+    .kpi-card, .chart {
+      background: rgba(30, 30, 30, 0.86);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .kpi-label { font-size: 12px; color: #bbb; text-transform: uppercase; }
+    .kpi-value { font-size: 26px; font-weight: 700; background: linear-gradient(90deg, #fff, #aaa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .chart { min-height: 380px; }
+
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+  </style>
+</head>
+<body>
+
+  <h1>Mercedes Used Car Analytics</h1>
+
+  <!-- Updated AMG GT animation across the top -->
+  <img class="amg-car" 
+    src="https://png.pngtree.com/png-vector/20240719/ourmid/pngtree-clean-white-mercedes-amg-gt-car-image-png-image_13149375.png"
+    alt="Mercedes AMG GT">
+
+  <div class="dashboard-container" id="dashboard">
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Listings</div><div class="kpi-value">13,119</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg. Price</div><div class="kpi-value">£24,699</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg. Mileage</div><div class="kpi-value">21,950 km</div></div>
+      <div class="kpi-card"><div class="kpi-label">Top Fuel Type</div><div class="kpi-value">Diesel</div></div>
+    </div>
+
+    <!-- PLOTLY CHARTS -->
+    <div class="chart-grid">
+      <div id="barChart" class="chart span-6"></div>
+      <div id="lineChart" class="chart span-6"></div>
+      <div id="pieChart" class="chart span-4"></div>
+      <div id="scatterChart" class="chart span-8"></div>
+      <div id="boxChart" class="chart span-12"></div>
+    </div>
+  </div>
+
+  <!-- Scroll-based fade-in -->
+  <script>
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => entry.target.classList.toggle('visible', entry.isIntersecting));
+    });
+    document.querySelectorAll('.kpi-grid, .chart-grid').forEach(el => observer.observe(el));
+  </script>
+
+  <!-- Plotly Charts -->
+  <script>
+    Plotly.newPlot('barChart', [{
+      x: ["G Class", "S Class", "SL CLASS", "GLE", "GLB", "GLC", "CLS", "C Class", "E Class", "A Class", "V Class", "B Class"],
+      y: [98934.2, 45075.4, 31217.4, 40183.8, 37673.5, 32929.4, 26743.1, 23695.8, 25481.4, 21495.0, 32446.6, 19500.0],
+      type: 'bar', marker: { color: '#e6e6e6' }
+    }], { title: 'Average Price by Model', paper_bgcolor: '#1a1a1a', plot_bgcolor: '#1a1a1a', font: { color: '#fff' } });
+
+    Plotly.newPlot('lineChart', [{
+      x: [2000, 2005, 2010, 2015, 2020],
+      y: [200, 500, 1200, 1900, 2500],
+      mode: 'lines+markers', line: { color: '#00A6D6' }
+    }], { title: 'Number of Listings by Year', paper_bgcolor: '#1a1a1a', plot_bgcolor: '#1a1a1a', font: { color: '#fff' } });
+
+    Plotly.newPlot('pieChart', [{
+      labels: ["Diesel", "Petrol", "Hybrid", "Other"],
+      values: [9187, 3752, 173, 7],
+      type: 'pie', hole: 0.4,
+      marker: { colors: ['#e6e6e6', '#777', '#00A6D6', '#444'] }
+    }], { title: 'Fuel Type Distribution', paper_bgcolor: '#1a1a1a', plot_bgcolor: '#1a1a1a', font: { color: '#fff' } });
+
+    Plotly.newPlot('scatterChart', [{
+      x: [1.6, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5],
+      y: [15000, 18000, 22000, 28000, 35000, 42000, 50000],
+      mode: 'markers', marker: { size: [15,20,25,30,35,40,45], color: '#e6e6e6' }
+    }], { title: 'Price vs Engine Size', paper_bgcolor: '#1a1a1a', plot_bgcolor: '#1a1a1a', font: { color: '#fff' } });
+
+    Plotly.newPlot('boxChart', [
+      { y: [62000,45000,40000,38000,35000], type: 'box', name: 'Automatic', marker: { color: '#e6e6e6' }},
+      { y: [30000,25000,23000,21000,20000], type: 'box', name: 'Manual', marker: { color: '#777' }},
+      { y: [50000,47000,45000,43000], type: 'box', name: 'Semi-Auto', marker: { color: '#444' }}
+    ], { title: 'Price Distribution by Transmission', paper_bgcolor: '#1a1a1a', plot_bgcolor: '#1a1a1a', font: { color: '#fff' } });
+  </script>
+
+</body>
+</html>
